@@ -42,8 +42,13 @@
             <tr class="{% if entry.rank == 1 %}rank-gold{% elif entry.rank == 2 %}rank-silver{% elif entry.rank == 3 %}rank-bronze{% endif %}">
                 <td class="col-rank rank-num">{{ entry.rank }}</td>
                 <td class="col-player">
-                    <a href="/player/{{ entry.name }}" class="player-name">{{ entry.name }}</a>
-                    <span class="player-teams">{{ entry.teams | join(' · ') }}</span>
+                    <a href="/player/{{ entry.name }}" class="player-name{% if not entry.player_active %} dimmed{% endif %}">{{ entry.name }}</a>
+                    <span class="player-teams">
+                        {%- for t in entry.teams_info -%}
+                            {%- if not loop.first %} · {% endif -%}
+                            <span class="{% if not t.active %}dimmed{% endif %}">{{ t.name }}</span>
+                        {%- endfor -%}
+                    </span>
                 </td>
                 <td class="col-pts points">{{ entry.points }}</td>
                 <td class="col-stat desktop-only muted">{{ entry.wins }}</td>

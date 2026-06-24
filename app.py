@@ -132,6 +132,63 @@ def parse_match(match):
     return home_goals, away_goals, result, duration
 
 
+KNOCKOUT_STAGES = {
+    'ROUND_OF_32', 'ROUND_OF_16', 'QUARTER_FINALS',
+    'SEMI_FINALS', 'THIRD_PLACE', 'FINAL',
+}
+
+
+def normalize(api_name):
+    if not api_name:
+        return None
+    key = api_name.lower().strip()
+    return ALIASES.get(key, key)
+
+
+def get_eliminated_teams(matches):
+    """Return set of normalised team names that are out of the tournament."""
+    group_teams = set()
+    group_total = group_done = 0
+    knockout_participants = set()
+    knockout_losers = set()
+
+    for m in matches:
+        stage = m.get('stage', '')
+        home = normalize(m['homeTeam']['name'])
+        away = normalize(m['awayTeam']['name'])
+
+        if stage == 'GROUP_STAGE':
+            if home: group_teams.add(home)
+            if away: group_teams.add(away)
+            group_total += 1
+            if m['status'] == 'FINISHED':
+                group_done += 1
+
+        elif stage in KNOCKOUT_STAGES:
+            if home: knockout_participants.add(home)
+            if away: knockout_participants.add(away)
+            parsed = parse_match(m)
+            if parsed:
+                _, _, result, _ = parsed
+                if result == 'HOME_WIN' and away:
+                    knockout_losers.add(away)
+                elif result == 'AWAY_WIN' and home:
+                    knockout_losers.add(home)
+
+    eliminated = set()
+
+    # Group stage: only mark non-qualifiers once every group match is finished
+    # and knockout fixtures exist to tell us who got through
+    if group_total > 0 and group_done == group_total and knockout_participants:
+        for team in group_teams:
+            if team not in knockout_participants:
+                eliminated.add(team)
+
+    # Knockout: losers are out immediately
+    eliminated.update(knockout_losers)
+    return eliminated
+
+
 def calculate_leaderboard(matches):
     scores = {p: {'points': 0, 'wins': 0, 'draws': 0, 'goals': 0} for p in TEAMS}
 
@@ -167,11 +224,18 @@ def calculate_leaderboard(matches):
                 scores[away_p]['draws'] += 1
                 scores[away_p]['points'] += 1
 
-    rows = sorted(
-        [{'name': p, 'teams': TEAMS[p], **s} for p, s in scores.items()],
-        key=lambda x: (x['points'], x['wins'], x['goals']),
-        reverse=True,
-    )
+    eliminated = get_eliminated_teams(matches)
+
+    rows = []
+    for p, s in scores.items():
+        teams_info = [
+            {'name': t, 'active': normalize(t) not in eliminated}
+            for t in TEAMS[p]
+        ]
+        player_active = any(t['active'] for t in teams_info)
+        rows.append({'name': p, 'teams_info': teams_info, 'player_active': player_active, **s})
+
+    rows.sort(key=lambda x: (x['points'], x['wins'], x['goals']), reverse=True)
 
     for i, row in enumerate(rows):
         if i == 0 or row['points'] < rows[i - 1]['points']:
