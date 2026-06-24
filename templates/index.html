@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>World Cup 2026 Sweepstake</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+    <h1>World Cup 2026</h1>
+    <p class="subtitle">Family Sweepstake Leaderboard</p>
+</header>
+
+{% if error %}
+<div class="error-banner">
+    Could not fetch latest results: {{ error }}
+</div>
+{% endif %}
+
+<div class="stats-bar">
+    <span>{{ finished }} / {{ total }} matches played</span>
+    {% if updated %}<span>Updated {{ updated }}</span>{% endif %}
+</div>
+
+<div class="leaderboard-wrap">
+    {% if leaderboard %}
+    <table class="leaderboard">
+        <thead>
+            <tr>
+                <th class="col-rank">#</th>
+                <th class="col-player">Player</th>
+                <th class="col-pts">Pts</th>
+                <th class="col-stat desktop-only">W</th>
+                <th class="col-stat desktop-only">D</th>
+                <th class="col-stat desktop-only">G</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for entry in leaderboard %}
+            <tr class="{% if entry.rank == 1 %}rank-gold{% elif entry.rank == 2 %}rank-silver{% elif entry.rank == 3 %}rank-bronze{% endif %}">
+                <td class="col-rank rank-num">{{ entry.rank }}</td>
+                <td class="col-player">
+                    <a href="/player/{{ entry.name }}" class="player-name">{{ entry.name }}</a>
+                    <span class="player-teams">{{ entry.teams | join(' · ') }}</span>
+                </td>
+                <td class="col-pts points">{{ entry.points }}</td>
+                <td class="col-stat desktop-only muted">{{ entry.wins }}</td>
+                <td class="col-stat desktop-only muted">{{ entry.draws }}</td>
+                <td class="col-stat desktop-only muted">{{ entry.goals }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No data yet &mdash; check back once the tournament kicks off!</p>
+    {% endif %}
+</div>
+
+<footer>
+    <a href="/" class="refresh-btn">Refresh</a>
+    <p class="scoring-key">Win = 3 pts &bull; Draw = 1 pt &bull; Goal = 1 pt</p>
+    <p class="col-key desktop-only muted">W = wins &nbsp; D = draws &nbsp; G = goals scored</p>
+</footer>
+
+</body>
+</html>

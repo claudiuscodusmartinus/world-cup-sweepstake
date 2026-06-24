@@ -1,0 +1,18 @@
+{
+    "Player1":  ["Iraq", "Curacao", "Haiti"],
+    "Player2":  ["Spain", "Saudi Arabia", "Austria"],
+    "Player3":  ["France", "Ecuador", "Morocco"],
+    "Player4":  ["Mexico", "Senegal", "Sweden"],
+    "Player5":  ["Argentina", "New Zealand", "Croatia"],
+    "Player6":  ["Belgium", "Egypt", "Switzerland"],
+    "Player7":  ["Norway", "Ghana", "Algeria"],
+    "Player8":  ["England", "South Africa", "Paraguay"],
+    "Player9":  ["Japan", "Australia", "Uzbekistan"],
+    "Player10": ["Uruguay", "Czechia", "Turkey"],
+    "Player11": ["Brazil", "Cabo Verde", "Canada"],
+    "Player12": ["Colombia", "South Korea", "Scotland"],
+    "Player13": ["Germany", "Bosnia", "DR Congo"],
+    "Player14": ["Portugal", "Jordan", "Tunisia"],
+    "Player15": ["USA", "Iran", "Panama"],
+    "Player16": ["Netherlands", "Cote d'Ivoire", "Qatar"]
+}

@@ -1,0 +1,7 @@
+data/
+__pycache__/
+*.pyc
+*.zip
+.env
+teams.json
+team_allocation.txt

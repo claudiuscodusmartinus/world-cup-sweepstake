@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ name }} &ndash; World Cup 2026 Sweepstake</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<header>
+    <h1>{{ name }}</h1>
+    <p class="subtitle">{{ teams | join(' · ') }}</p>
+</header>
+
+{% if error %}
+<div class="error-banner">Could not fetch latest results: {{ error }}</div>
+{% endif %}
+
+<div class="stats-bar">
+    <span>{{ total_pts }} point{{ 's' if total_pts != 1 else '' }} total</span>
+    {% if updated %}<span>Updated {{ updated }}</span>{% endif %}
+</div>
+
+<div class="leaderboard-wrap">
+    {% if player_matches %}
+    <table class="leaderboard">
+        <thead>
+            <tr>
+                <th class="col-date">Date</th>
+                <th>Match</th>
+                <th class="col-outcome">Result</th>
+                <th class="col-pts">Pts</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for m in player_matches %}
+            <tr>
+                <td class="col-date muted">{{ m.date }}</td>
+                <td class="col-match">
+                    <span class="their-team">{{ m.their_team }}</span>
+                    <span class="score-inline">{{ m.their_goals }}–{{ m.opp_goals }}{{ m.suffix }}</span>
+                    <span class="muted">{{ m.opponent }}</span>
+                </td>
+                <td class="col-outcome">
+                    <span class="badge badge-{{ m.outcome }}">{{ m.outcome }}</span>
+                </td>
+                <td class="col-pts points">{{ m.total_pts }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty">No matches played yet &mdash; check back soon!</p>
+    {% endif %}
+</div>
+
+<footer>
+    <a href="/" class="refresh-btn">Back to leaderboard</a>
+    <p class="scoring-key">Win = 3 pts &bull; Draw = 1 pt &bull; Goal = 1 pt</p>
+</footer>
+
+</body>
+</html>
