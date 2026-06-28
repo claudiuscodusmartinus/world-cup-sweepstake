@@ -133,7 +133,7 @@ def parse_match(match):
 
 
 KNOCKOUT_STAGES = {
-    'ROUND_OF_32', 'ROUND_OF_16', 'QUARTER_FINALS',
+    'LAST_32', 'LAST_16', 'QUARTER_FINALS',
     'SEMI_FINALS', 'THIRD_PLACE', 'FINAL',
 }
 

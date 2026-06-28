@@ -117,7 +117,7 @@ a.player-name {
 }
 a.player-name:hover { text-decoration: underline; color: var(--green); }
 
-.dimmed { color: var(--muted) !important; text-decoration: none !important; }
+.dimmed { color: #7a3535 !important; text-decoration: none !important; }
 
 /* Player detail page */
 .col-date  { width: 52px; white-space: nowrap; }
