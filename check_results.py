@@ -1,14 +1,18 @@
 import app
 
 matches = app.fetch_matches()
+finished = [m for m in matches if m['status'] == 'FINISHED']
 
-shootouts = [m for m in matches if m['score'].get('duration') == 'PENALTY_SHOOTOUT']
-print('Penalty shootout goal counts:')
-for m in shootouts:
-    hg, ag, result, _ = app.parse_match(m)
-    home = m['homeTeam']['name']
-    away = m['awayTeam']['name']
-    print(f'  {home} {hg}-{ag} {away}  (result={result})')
+print(f'Finished matches: {len(finished)}')
+for m in finished:
+    parsed = app.parse_match(m)
+    if parsed:
+        hg, ag, result, duration = parsed
+        home = m['homeTeam']['name']
+        away = m['awayTeam']['name']
+        print(f'  [{duration[:3]}] {home} {hg}-{ag} {away}  ({result})')
+    else:
+        print(f'  *** score missing: {m["homeTeam"]["name"]} vs {m["awayTeam"]["name"]}')
 
 print()
 eliminated = app.get_eliminated_teams(matches)

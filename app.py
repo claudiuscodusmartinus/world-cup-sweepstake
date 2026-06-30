@@ -118,8 +118,17 @@ def parse_match(match):
         away_goals = (reg.get('away') or 0) + (et_away or 0)
         result = 'DRAW'
     elif duration == 'EXTRA_TIME':
-        home_goals = et_home if et_home is not None else full_home
-        away_goals = et_away if et_away is not None else full_away
+        reg = match['score'].get('regularTime') or {}
+        reg_home = reg.get('home')
+        reg_away = reg.get('away')
+        if reg_home is not None:
+            # extraTime is ET-only goals; add to regularTime for total
+            home_goals = reg_home + (et_home or 0)
+            away_goals = reg_away + (et_away or 0)
+        else:
+            # regularTime absent; fullTime for EXTRA_TIME is cumulative 90+ET
+            home_goals = full_home
+            away_goals = full_away
         result = 'HOME_WIN' if home_goals > away_goals else 'AWAY_WIN'
     else:
         home_goals = full_home
