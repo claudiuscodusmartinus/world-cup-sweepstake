@@ -112,8 +112,10 @@ def parse_match(match):
     et_away = et.get('away')
 
     if duration == 'PENALTY_SHOOTOUT':
-        home_goals = et_home if et_home is not None else full_home
-        away_goals = et_away if et_away is not None else full_away
+        # fullTime includes penalty goals; use regularTime + extraTime instead
+        reg = match['score'].get('regularTime') or {}
+        home_goals = (reg.get('home') or 0) + (et_home or 0)
+        away_goals = (reg.get('away') or 0) + (et_away or 0)
         result = 'DRAW'
     elif duration == 'EXTRA_TIME':
         home_goals = et_home if et_home is not None else full_home
@@ -167,12 +169,12 @@ def get_eliminated_teams(matches):
         elif stage in KNOCKOUT_STAGES:
             if home: knockout_participants.add(home)
             if away: knockout_participants.add(away)
-            parsed = parse_match(m)
-            if parsed:
-                _, _, result, _ = parsed
-                if result == 'HOME_WIN' and away:
+            if m['status'] == 'FINISHED':
+                # Use score.winner — correctly identifies the winner even after penalties
+                winner = m['score'].get('winner')
+                if winner == 'HOME_TEAM' and away:
                     knockout_losers.add(away)
-                elif result == 'AWAY_WIN' and home:
+                elif winner == 'AWAY_TEAM' and home:
                     knockout_losers.add(home)
 
     eliminated = set()
